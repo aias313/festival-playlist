@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FestivalPlaylist — Build Your Festival Setlist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── DESIGN TOKENS ── */
+    :root {
+      --black: #0a0a0f;
+      --dark: #12121a;
+      --card: #1a1a26;
+      --border: #2a2a3a;
+      --blue:  #1a6aff;
+      --blue-glow: rgba(26,106,255,0.35);
+      --red:  #e8222e;
+      --yellow: #f5c518;
+      --white: #f0f0f8;
+      --muted: #7070a0;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body: 'Space Grotesk', 'Inter', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* ── HERO HEADER ── */
+    header {
+      position: relative;
+      background: linear-gradient(180deg, #000 0%, var(--black) 100%);
+      text-align: center;
+      padding: 2.5rem 1.5rem 2rem;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% -10%, rgba(26,106,255,0.4) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 20% 100%, rgba(232,34,46,0.25) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 30% at 80% 100%, rgba(245,197,24,0.2) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: .75rem;
+      letter-spacing: .12em;
+      padding: .3rem .8rem;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+    }
+    .logo-badge svg { width: 14px; height: 14px; fill: currentColor; }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 10vw, 5.5rem);
+      line-height: .95;
+      letter-spacing: .03em;
+      background: linear-gradient(135deg, #fff 0%, var(--blue) 50%, var(--yellow) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: .6rem;
+    }
+    .header-sub {
+      color: var(--muted);
+      font-size: .95rem;
+      max-width: 480px;
+      margin: 0 auto 1.8rem;
+      line-height: 1.5;
+    }
+
+    /* ── SPOTIFY CONNECT ── */
+    #auth-section {
+      text-align: center;
+      padding: 1rem 1.5rem;
+    }
+    .btn-spotify {
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+      background: #1db954;
+      color: #000;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      border-radius: 50px;
+      padding: .85rem 2rem;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      text-decoration: none;
+    }
+    .btn-spotify:hover { transform: scale(1.04); box-shadow: 0 0 20px rgba(29,185,84,.5); }
+    .btn-spotify svg { width: 22px; height: 22px; fill: currentColor; }
+
+    /* ── MAIN CONTAINER ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1rem 4rem;
+    }
+
+    /* ── SECTION LABELS ── */
+    .section-label {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      letter-spacing: .06em;
+      color: var(--yellow);
+      margin-bottom: .8rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── MODE TABS ── */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .5rem;
+      margin: 2rem 0 1.5rem;
+    }
+    .mode-tab {
+      background: var(--card);
+      border: 2px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: .9rem;
+      padding: .9rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all .2s;
+      text-align: center;
+    }
+    .mode-tab.active {
+      border-color: var(--blue);
+      color: var(--white);
+      background: rgba(26,106,255,.12);
+      box-shadow: 0 0 12px var(--blue-glow);
+    }
+    .mode-tab span { display: block; font-size: 1.4rem; margin-bottom: .2rem; }
+
+    /* ── PANELS ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── DROPDOWN FESTIVAL SELECT ── */
+    .festival-select-wrap {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+    .festival-select-wrap select {
+      width: 100%;
+      background: var(--card);
+      border: 2px solid var(--border);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      padding: .9rem 3rem .9rem 1rem;
+      border-radius: var(--radius-sm);
+      appearance: none;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+    .festival-select-wrap select:focus { outline: none; border-color: var(--blue); }
+    .festival-select-wrap::after {
+      content: '▾';
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    select option { background: #1a1a26; }
+
+    /* ── POSTER UPLOAD ── */
+    .upload-area {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 3rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      background: var(--card);
+      position: relative;
+    }
+    .upload-area:hover, .upload-area.drag-over {
+      border-color: var(--blue);
+      background: rgba(26,106,255,.07);
+    }
+    .upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .upload-icon { font-size: 3rem; margin-bottom: .8rem; }
+    .upload-hint { color: var(--muted); font-size: .85rem; margin-top: .4rem; }
+    #poster-preview {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      margin-top: 1rem;
+      display: none;
+    }
+    #ocr-status {
+      margin-top: .75rem;
+      font-size: .85rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    /* ── ARTIST CHIP CLOUD ── */
+    .artists-detected {
+      margin-top: 1.2rem;
+    }
+    .chip-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-top: .6rem;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      background: var(--dark);
+      border: 1.5px solid var(--border);
+      color: var(--white);
+      font-size: .82rem;
+      font-weight: 500;
+      padding: .3rem .7rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all .15s;
+      user-select: none;
+    }
+    .chip.selected {
+      background: rgba(26,106,255,.2);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .chip.selected::after { content: ' ✓'; }
+
+    /* ── BUILD BUTTON ── */
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--blue) 0%, #0050cc 100%);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      letter-spacing: .05em;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      cursor: pointer;
+      margin-top: 1.2rem;
+      transition: all .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--blue-glow); }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .btn-primary .spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto;
+    }
+    .btn-primary.loading .btn-text { display: none; }
+    .btn-primary.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── TRACK LIST ── */
+    #results-section { margin-top: 2.5rem; }
+    .playlist-meta {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+    .playlist-cover {
+      width: 80px; height: 80px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--blue), var(--red));
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+    .playlist-info h2 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      letter-spacing: .04em;
+    }
+    .playlist-info p { color: var(--muted); font-size: .85rem; margin-top: .2rem; }
+
+    .track-list { list-style: none; }
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: .9rem;
+      padding: .75rem .5rem;
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+      border-radius: var(--radius-sm);
+    }
+    .track-item:hover { background: rgba(255,255,255,.03); }
+    .track-num {
+      color: var(--muted);
+      font-size: .8rem;
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .track-art {
+      width: 44px; height: 44px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--dark);
+    }
+    .track-info { flex: 1; min-width: 0; }
+    .track-name {
+      font-weight: 600;
+      font-size: .9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-artist {
+      color: var(--muted);
+      font-size: .78rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-dur { color: var(--muted); font-size: .78rem; flex-shrink: 0; }
+
+    /* ── EXPORT BUTTON ── */
+    .btn-export {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      width: 100%;
+      background: #1db954;
+      color: #000;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: .9rem;
+      cursor: pointer;
+      margin-top: 1.2rem;
+      transition: all .2s;
+    }
+    .btn-export:hover { box-shadow: 0 6px 20px rgba(29,185,84,.4); transform: translateY(-1px); }
+    .btn-export svg { width: 20px; height: 20px; fill: currentColor; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--white);
+      padding: .75rem 1.5rem;
+      border-radius: 50px;
+      font-size: .9rem;
+      font-weight: 500;
+      z-index: 999;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+      white-space: nowrap;
+      max-width: calc(100vw - 2rem);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.success { border-color: #1db954; color: #1db954; }
+    #toast.error { border-color: var(--red); color: var(--red); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: .75rem;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--blue); text-decoration: none; }
+
+    /* ── UTILITY ── */
+    .hidden { display: none !important; }
+    .mt-1 { margin-top: .5rem; }
+    .mt-2 { margin-top: 1rem; }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo-badge">
+    <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1014 17V7h4V3h-6z"/></svg>
+    FESTIVAL PLAYLIST BUILDER
+  </div>
+  <h1>BUILD YOUR<br>FESTIVAL<br>SETLIST</h1>
+  <p class="header-sub">Upload a festival poster or pick a famous fest — we'll pull top tracks from every artist straight into Spotify.</p>
+</header>
+
+<!-- ── AUTH ── -->
+<div id="auth-section">
+  <a id="spotify-login-btn" href="#" class="btn-spotify">
+    <svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+    Connect with Spotify
+  </a>
+  <p id="auth-status" class="mt-1" style="color:var(--muted);font-size:.82rem;"></p>
+</div>
+
+<!-- ── MAIN APP ── -->
+<main id="app" class="hidden">
+  <!-- (rest of your existing markup and script from static/index.html goes here unchanged) -->
+</main>
+
+<div id="toast"></div>
+
+<footer>
+  <p>Powered by <a href="https://developer.spotify.com" target="_blank">Spotify Web API</a> &nbsp;·&nbsp; Inspired by <a href="https://ottawabluesfest.ca" target="_blank">Ottawa Bluesfest</a></p>
+  <p class="mt-1">Festival Playlist Builder — for music lovers everywhere 🎸</p>
+</footer>
+
+<!-- Include your existing script block from static/index.html here -->
+<script>
+  // (paste the full JS from static/index.html here – unchanged)
+</script>
+
+</body>
+</html>
+
